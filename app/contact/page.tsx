@@ -12,18 +12,19 @@ export default function ContactPage() {
   return (
     <>
       <PageHero
+        motif="wave"
         title="Talk to us."
         accent="We read every message."
-        intro="We reply to every message within 3 working days."
+        intro="Whether it’s a question, an idea or a partnership, write to us and our team will get back to you."
         crumbs={[{ label: 'Contact' }]}
       />
       <section className="section pt-0 md:pt-0">
         <div className="wrap grid gap-12 lg:grid-cols-12">
-          <div className="form-panel lg:col-span-7">
+          <div className="form-panel reveal-scale lg:col-span-7">
             <h2>Send a message</h2>
             <ContactForm />
           </div>
-          <aside className="flex flex-col gap-6 lg:col-span-5">
+          <aside className="reveal flex flex-col gap-6 lg:col-span-5">
             <div>
               <p className="eyebrow">Our office</p>
               <ul className="contact-list">

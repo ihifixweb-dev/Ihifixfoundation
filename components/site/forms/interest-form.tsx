@@ -2,15 +2,7 @@
 
 import { useActionState } from 'react'
 import { submitInterest } from '@/app/actions'
-import {
-  ConsentField,
-  FormMessage,
-  Honeypot,
-  SelectField,
-  SubmitButton,
-  TextField,
-  initialFormState,
-} from './fields'
+import { ConsentField, FormMessage, Honeypot, SelectField, SubmitButton, TextField, initialFormState } from './fields'
 import { programmes } from '@/lib/site-data'
 
 export function InterestForm({ defaultProgramme }: { defaultProgramme?: string }) {

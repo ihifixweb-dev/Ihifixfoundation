@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { ButtonLink, SectionHead, TextLink, TravelPattern, VerificationBadge, Words } from './ui'
+import { ButtonLink, SectionHead, TextLink, Words } from './ui'
 import { CountUp, Reveal } from './motion'
 import { metrics, metricsAsOf, partners, programmes, site } from '@/lib/site-data'
 
@@ -79,15 +79,12 @@ export function ImpactStrip() {
         />
         <dl className="cards cards-4">
           {shown.map((m) => (
-            <Reveal key={m.label} className="stat">
+            <Reveal key={m.label} className="stat lift">
               <dd className="stat-value m-0">
                 <CountUp value={m.value} />
               </dd>
               <dt className="stat-label mt-3">{m.label}</dt>
               <dd className="stat-meta m-0">{m.period}</dd>
-              <dd className="m-0 mt-3">
-                <VerificationBadge status={m.status} />
-              </dd>
             </Reveal>
           ))}
         </dl>
@@ -110,7 +107,7 @@ export function ProgrammesGrid() {
           {programmes.map((p, i) => {
             return (
               <Reveal as="li" key={p.slug}>
-                <Link href={`/programmes/${p.slug}`} className="prog">
+                <Link href={`/programmes/${p.slug}`} className="prog lift">
                   <div className="prog-media">
                     <Image
                       src={p.image}
@@ -146,7 +143,6 @@ export function Showcase() {
   const p = programmes[1]
   return (
     <section className="showcase has-pattern">
-      <TravelPattern id="showcase" />
       <div className="wrap">
         <div className="showcase-head">
           <p className="eyebrow">Who we are</p>
@@ -156,7 +152,7 @@ export function Showcase() {
         </div>
 
         <article className="spanel reveal">
-          <div className="spanel-media">
+          <div className="spanel-media" data-parallax="0.1">
             <Image
               src="/images/photos/afriscale-guests.jpg"
               alt="Guests at the AfriScale and Ihifix event, seated in the front row."
@@ -179,7 +175,7 @@ export function Showcase() {
         </article>
 
         <article className="spanel rev reveal">
-          <div className="spanel-media">
+          <div className="spanel-media" data-parallax="0.1">
             <Image
               src="/images/photos/afriscale-audience.jpg"
               alt="Participants listening at an AfriScale and Ihifix session."
@@ -192,10 +188,7 @@ export function Showcase() {
             <p className="eyebrow">Voices from our programmes</p>
             <blockquote className="m-0">&ldquo;{p.story.quote}&rdquo;</blockquote>
             <figcaption className="lead">
-              {p.story.attribution} · {p.title}
-              <span className="mt-2 block text-[var(--fs-xs)] text-text-3">
-                Shared with informed consent. Names withheld for safeguarding.
-              </span>
+              {p.story.attribution.replace(/\s*\(name withheld\)/i, '')}
             </figcaption>
             <ButtonLink href={`/programmes/${p.slug}`}>See the programme</ButtonLink>
           </figure>
@@ -224,7 +217,7 @@ export function PartnerStrip() {
           action={<TextLink href="/partner-with-us">Become a partner</TextLink>}
         />
       </div>
-      <div className="marquee-mask">
+      <div className="marquee-mask logo-strip">
         <ul aria-label="Selected partners" className="sr-only">
           {tiles.map((p) => (
             <li key={p.name}>{p.logo?.label ?? p.name}</li>
@@ -232,7 +225,11 @@ export function PartnerStrip() {
         </ul>
         <div aria-hidden="true" className="animate-marquee flex w-max gap-4">
           {[...tiles, ...tiles].map((p, i) => (
-            <span key={`${p.name}-${i}`} className="partner-logo">
+            <span
+              key={`${p.name}-${i}`}
+              className="partner-logo"
+              style={{ '--i': i % tiles.length } as React.CSSProperties}
+            >
               {p.logo ? (
                 <>
                   <Image src={p.logo.src} alt="" width={p.logo.width} height={p.logo.height} />

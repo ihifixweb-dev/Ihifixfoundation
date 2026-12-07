@@ -34,7 +34,10 @@ export function VolunteerForm() {
       />
       <TextField name="cv_link" label="Link to CV or LinkedIn" type="url" />
       <TextAreaField name="motivation" label="Why do you want to join us?" rows={4} required error={e.motivation} />
-      <ConsentField label="I consent to the Foundation storing my application for recruitment purposes." error={e.consent} />
+      <ConsentField
+        label="I consent to the Foundation storing my application for recruitment purposes."
+        error={e.consent}
+      />
       <FormMessage state={state} />
       <SubmitButton className="self-start">Submit application</SubmitButton>
     </form>

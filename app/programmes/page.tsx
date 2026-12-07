@@ -14,6 +14,7 @@ export default function ProgrammesPage() {
   return (
     <>
       <PageHero
+        motif="climb"
         title="Four pillars."
         accent="One connected plan."
         intro="Our programmes build skills, open economic opportunity and strengthen the systems people rely on."
@@ -29,7 +30,7 @@ export default function ProgrammesPage() {
         <div className="wrap">
           {programmes.map((p, i) => (
             <Reveal as="article" key={p.slug} className={`spanel ${i % 2 ? 'rev' : ''}`}>
-              <div className="spanel-media">
+              <div className="spanel-media" data-parallax="0.1">
                 <Image
                   src={p.image}
                   alt={p.imageAlt}

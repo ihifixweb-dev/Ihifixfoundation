@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ButtonLink, PageHero, SectionHeading, TravelPattern, Words } from '@/components/site/ui'
-import { Reveal } from '@/components/site/motion'
+import { ButtonLink, PageHero, SectionHeading, Words } from '@/components/site/ui'
+import { CountUp, Reveal } from '@/components/site/motion'
 import { InterestForm } from '@/components/site/forms/interest-form'
 import { programmes } from '@/lib/site-data'
 
@@ -71,14 +71,13 @@ export default async function ProgrammePage({ params }: { params: Promise<{ slug
           </div>
 
           <aside className="flex flex-col gap-4 lg:col-span-5">
-            <div className="card on-dark has-pattern">
-              <TravelPattern id="results" />
+            <div className="card on-dark has-pattern spotlight reveal-scale">
               <h2 className="eyebrow">Results</h2>
               <div className="flex flex-col gap-5">
                 {p.results.map((r) => (
                   <p key={r.label} className="m-0 flex flex-col">
                     <span className="text-[2rem] font-bold leading-none tracking-[-0.035em] text-primary-foreground">
-                      {r.value}
+                      <CountUp value={r.value} />
                     </span>
                     <span className="mt-2 text-on-primary-muted">{r.label}</span>
                   </p>
@@ -123,7 +122,7 @@ export default async function ProgrammePage({ params }: { params: Promise<{ slug
             title="Register your interest"
             intro="Programmes open in different states at different times. Leave your details and we'll contact you when there's an opportunity for you."
           />
-          <div className="form-panel">
+          <div className="form-panel reveal-scale">
             <InterestForm defaultProgramme={p.title} />
           </div>
         </div>
@@ -137,7 +136,10 @@ export default async function ProgrammePage({ params }: { params: Promise<{ slug
           <ul className="cards cards-3 m-0 list-none p-0">
             {others.map((o) => (
               <li key={o.slug}>
-                <Link href={`/programmes/${o.slug}`} className="card on-white flex h-full flex-col gap-2 no-underline">
+                <Link
+                  href={`/programmes/${o.slug}`}
+                  className="card on-white lift flex h-full flex-col gap-2 no-underline"
+                >
                   <h3 className="m-0">{o.title}</h3>
                   <p className="m-0">{o.short}</p>
                   <span className="link-arrow mt-auto pt-3">Explore</span>

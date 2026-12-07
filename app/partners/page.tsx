@@ -12,6 +12,7 @@ export default function PartnersPage() {
   return (
     <>
       <PageHero
+        motif="steady"
         title="We go further"
         accent="together."
         intro="We deliver at scale by working with global funders, government agencies, civil society and technology leaders."
@@ -24,7 +25,7 @@ export default function PartnersPage() {
             title="What we've built together"
             intro="Each partnership with its period, type and the change it made possible."
           />
-          <div className="table-wrap reveal">
+          <div className="table-wrap reveal-scale">
             <table>
               <caption className="sr-only">Partners, partnership period, type and impact</caption>
               <thead>

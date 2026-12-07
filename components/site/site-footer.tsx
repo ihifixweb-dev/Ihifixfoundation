@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Logo } from './logo'
 import { NewsletterForm } from './forms/newsletter-form'
 import { LanguageSwitcher } from './site-header'
-import { TravelPattern, Words } from './ui'
+import { Words } from './ui'
 import { site } from '@/lib/site-data'
 
 const columns = [
@@ -45,12 +45,11 @@ const legal = [
 export function SiteFooter() {
   return (
     <footer className="site-footer has-pattern">
-      <TravelPattern id="footer" />
       <div className="wrap">
         <div className="f-top">
           <div>
             <Logo inverted />
-            <p className="f-tag rise">
+            <p className="f-tag">
               <Words text="Empowering the vulnerable." />{' '}
               <em>
                 <Words text="Transforming communities." start={3} />

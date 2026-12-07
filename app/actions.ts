@@ -25,7 +25,9 @@ async function isRateLimited() {
 }
 
 function text(fd: FormData, key: string, max = 500) {
-  return String(fd.get(key) ?? '').trim().slice(0, max)
+  return String(fd.get(key) ?? '')
+    .trim()
+    .slice(0, max)
 }
 
 type Rule = { key: string; label: string; required?: boolean; email?: boolean; max?: number }
@@ -38,7 +40,10 @@ async function guard(fd: FormData, rules: Rule[]) {
   if (await isRateLimited()) {
     return {
       blocked: true as const,
-      state: { status: 'error', message: 'Too many submissions. Please wait a minute and try again.' } satisfies FormState,
+      state: {
+        status: 'error',
+        message: 'Too many submissions. Please wait a minute and try again.',
+      } satisfies FormState,
     }
   }
   const errors: Record<string, string> = {}
@@ -76,7 +81,11 @@ export async function submitContact(_: FormState, fd: FormData): Promise<FormSta
     { key: 'message', label: 'Message', required: true, max: 3000 },
   ])
   if (g.blocked) return g.state
-  return { status: 'success', message: 'Thank you. Our team will reply within 3 working days.', reference: reference('CT') }
+  return {
+    status: 'success',
+    message: 'Thank you. Your message has reached our team and we’ll get back to you soon.',
+    reference: reference('CT'),
+  }
 }
 
 export async function submitPartnership(_: FormState, fd: FormData): Promise<FormState> {
@@ -91,7 +100,7 @@ export async function submitPartnership(_: FormState, fd: FormData): Promise<For
   if (g.blocked) return g.state
   return {
     status: 'success',
-    message: 'Thank you for reaching out. Our partnerships team will be in touch within 5 working days.',
+    message: 'Thank you for reaching out. Our partnerships team will be in touch soon.',
     reference: reference('PT'),
   }
 }
@@ -106,7 +115,11 @@ export async function submitInterest(_: FormState, fd: FormData): Promise<FormSt
   ])
   if (g.blocked) return g.state
   if (!fd.get('consent')) {
-    return { status: 'error', message: 'Please fix the highlighted fields.', errors: { consent: 'Please agree so we can contact you.' } }
+    return {
+      status: 'error',
+      message: 'Please fix the highlighted fields.',
+      errors: { consent: 'Please agree so we can contact you.' },
+    }
   }
   return {
     status: 'success',
@@ -124,9 +137,17 @@ export async function submitVolunteer(_: FormState, fd: FormData): Promise<FormS
   ])
   if (g.blocked) return g.state
   if (!fd.get('consent')) {
-    return { status: 'error', message: 'Please fix the highlighted fields.', errors: { consent: 'Please agree to continue.' } }
+    return {
+      status: 'error',
+      message: 'Please fix the highlighted fields.',
+      errors: { consent: 'Please agree to continue.' },
+    }
   }
-  return { status: 'success', message: 'Application received. We’ll review it and reply by email.', reference: reference('VL') }
+  return {
+    status: 'success',
+    message: 'Application received. We’ll review it and reply by email.',
+    reference: reference('VL'),
+  }
 }
 
 export async function startDonation(_: FormState, fd: FormData): Promise<FormState> {
@@ -141,7 +162,11 @@ export async function startDonation(_: FormState, fd: FormData): Promise<FormSta
   const preset = Number(text(fd, 'amount'))
   const amount = custom > 0 ? custom : preset
   if (!Number.isFinite(amount) || amount <= 0 || amount > 100_000_000) {
-    return { status: 'error', message: 'Please fix the highlighted fields.', errors: { amount: 'Choose or enter a valid amount.' } }
+    return {
+      status: 'error',
+      message: 'Please fix the highlighted fields.',
+      errors: { amount: 'Choose or enter a valid amount.' },
+    }
   }
   return {
     status: 'success',

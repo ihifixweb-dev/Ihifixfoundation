@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Globe } from 'lucide-react'
 import { Logo } from './logo'
 import { navigation } from '@/lib/site-data'
@@ -62,6 +62,32 @@ export function SiteHeader() {
     }
   }, [open])
 
+  // Menu glide: a pill slides to the hovered link and settles back on the current page.
+  const navRef = useRef<HTMLElement>(null)
+  const glideRef = useRef<HTMLSpanElement>(null)
+  const glideTo = useCallback((link: HTMLElement | null) => {
+    const glide = glideRef.current
+    if (!glide) return
+    if (!link) {
+      glide.classList.remove('on')
+      return
+    }
+    glide.style.setProperty('--x', `${link.offsetLeft}px`)
+    glide.style.setProperty('--w', `${link.offsetWidth}px`)
+    glide.classList.add('on')
+  }, [])
+  const glideHome = useCallback(
+    () => glideTo(navRef.current?.querySelector<HTMLElement>('[aria-current="page"]') ?? null),
+    [glideTo],
+  )
+  useEffect(() => {
+    navRef.current?.classList.add('has-glide')
+    glideHome()
+    addEventListener('resize', glideHome)
+    document.fonts?.ready.then(glideHome)
+    return () => removeEventListener('resize', glideHome)
+  }, [pathname, glideHome])
+
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
 
@@ -71,13 +97,17 @@ export function SiteHeader() {
         <div className="wrap">
           <div className="bar">
             <Logo />
-            <nav aria-label="Primary" className="links seg-host">
+            <nav aria-label="Primary" className="links seg-host" ref={navRef} onMouseLeave={glideHome}>
+              <span ref={glideRef} className="nav-glide" aria-hidden="true" />
               {navigation.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   aria-current={isActive(item.href) ? 'page' : undefined}
                   className="nav-link"
+                  onMouseEnter={(e) => glideTo(e.currentTarget)}
+                  onFocus={(e) => glideTo(e.currentTarget)}
+                  onBlur={glideHome}
                 >
                   {item.label}
                 </Link>
@@ -95,13 +125,7 @@ export function SiteHeader() {
 
       {/* The sheet sits outside the header: the header's backdrop-filter would trap a fixed-position child. */}
       {open && (
-        <div
-          id="mobile-nav"
-          className="sheet animate-in fade-in duration-200"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu"
-        >
+        <div id="mobile-nav" className="sheet" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="wrap flex min-h-full flex-col">
             <div className="sheet-head">
               <Logo />

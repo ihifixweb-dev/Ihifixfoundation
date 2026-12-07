@@ -47,7 +47,12 @@ const sections = [
 export default function PoliciesPage() {
   return (
     <>
-      <PageHero title="Policies" intro="How we protect people, data and trust." crumbs={[{ label: 'Policies' }]} />
+      <PageHero
+        motif={false}
+        title="Policies"
+        intro="How we protect people, data and trust."
+        crumbs={[{ label: 'Policies' }]}
+      />
       <section className="section pt-0 md:pt-0">
         <div className="wrap grid gap-12 lg:grid-cols-12">
           <nav aria-label="Policies" className="lg:col-span-4">

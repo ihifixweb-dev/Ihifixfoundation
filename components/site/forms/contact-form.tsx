@@ -20,7 +20,14 @@ export function ContactForm() {
         label="What is this about?"
         required
         error={e.subject}
-        options={['General enquiry', 'Media / press', 'Request a report', 'Donation question', 'Safeguarding concern', 'Other']}
+        options={[
+          'General enquiry',
+          'Media / press',
+          'Request a report',
+          'Donation question',
+          'Safeguarding concern',
+          'Other',
+        ]}
       />
       <TextAreaField name="message" label="Message" required error={e.message} />
       <FormMessage state={state} />

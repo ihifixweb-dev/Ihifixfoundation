@@ -22,6 +22,7 @@ export default function GetInvolvedPage() {
   return (
     <>
       <PageHero
+        motif="wave"
         title="There's a place"
         accent="for everyone here."
         intro="Whether you give, partner, volunteer or need support, this work needs you."
@@ -33,7 +34,7 @@ export default function GetInvolvedPage() {
           <ul className="cards cards-4 m-0 list-none p-0">
             {paths.map((p) => (
               <Reveal as="li" key={p.title}>
-                <a href={p.href} className="card flex h-full flex-col no-underline">
+                <a href={p.href} className="card lift flex h-full flex-col no-underline">
                   <span className={p.brand ? 'card-ic' : 'card-ic navy'}>
                     <p.icon strokeWidth={1.8} aria-hidden="true" />
                   </span>
@@ -53,7 +54,7 @@ export default function GetInvolvedPage() {
             <SectionHeading eyebrow="Volunteer and careers" title="Open opportunities" />
             <ul className="m-0 flex list-none flex-col gap-3 p-0">
               {opportunities.map((o) => (
-                <li key={o.role} className="card on-white">
+                <li key={o.role} className="card on-white reveal-left">
                   <h3 className="mb-3">{o.role}</h3>
                   <dl className="m-0 flex flex-wrap gap-2">
                     <div className="chip on-surface">
@@ -73,7 +74,7 @@ export default function GetInvolvedPage() {
               ))}
             </ul>
           </div>
-          <div className="form-panel on-surface self-start">
+          <div className="form-panel on-surface reveal-scale self-start">
             <h2>Apply</h2>
             <VolunteerForm />
           </div>
@@ -87,7 +88,7 @@ export default function GetInvolvedPage() {
             title="Looking for a programme?"
             intro="Tell us a little about yourself and where you live. We'll contact you when a programme opens in your area."
           />
-          <div className="form-panel">
+          <div className="form-panel reveal-scale">
             <InterestForm />
           </div>
         </div>

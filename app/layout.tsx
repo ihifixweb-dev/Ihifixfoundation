@@ -16,8 +16,9 @@ const body = Plus_Jakarta_Sans({
   display: 'swap',
 })
 
-// Adds .js before first paint so entrance animations have a hidden start state; skipped under reduced motion.
-const motionBootstrap = `try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js')}catch(e){}`
+// Adds .js before first paint so entrances have a hidden start state (without JS nothing is hidden).
+// Under reduced motion the CSS turns every entrance into a simple fade.
+const motionBootstrap = `try{document.documentElement.classList.add('js')}catch(e){}`
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -38,10 +39,11 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: site.name, description: site.tagline },
   icons: {
     icon: [
-      { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
       { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/icon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
     ],
+    shortcut: '/favicon.ico',
     apple: '/apple-icon.png',
   },
 }
@@ -89,10 +91,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <MotionRuntime />
         <MobileContactShortcut />
         <CookieBanner />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

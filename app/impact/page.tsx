@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { CtaBand, PageHero, SectionHead, TextLink, VerificationBadge, Words } from '@/components/site/ui'
+import { CtaBand, PageHero, SectionHead, TextLink, Words } from '@/components/site/ui'
 import { CountUp, Reveal } from '@/components/site/motion'
 import { metrics, metricsAsOf, milestones } from '@/lib/site-data'
 
@@ -12,9 +12,10 @@ export default function ImpactPage() {
   return (
     <>
       <PageHero
+        motif="growth"
         title="Every number"
         accent="has a source."
-        intro={`Each figure we publish comes with a definition, a period and a verification status. Figures are as of ${metricsAsOf}.`}
+        intro={`Each figure we publish comes with a definition, a period and a source. Figures are as of ${metricsAsOf}.`}
         crumbs={[{ label: 'Impact' }]}
       >
         <a href="#methodology" className="btn btn-ghost">
@@ -27,13 +28,10 @@ export default function ImpactPage() {
           <SectionHead eyebrow="Key metrics" title="What we've achieved together" />
           <ul className="cards cards-3 m-0 list-none p-0">
             {metrics.map((m) => (
-              <Reveal as="li" key={m.label} className="stat">
-                <div className="flex items-start justify-between gap-3">
-                  <p className="stat-value m-0">
-                    <CountUp value={m.value} />
-                  </p>
-                  <VerificationBadge status={m.status} />
-                </div>
+              <Reveal as="li" key={m.label} className="stat lift">
+                <p className="stat-value m-0">
+                  <CountUp value={m.value} />
+                </p>
                 <h3 className="mt-4 mb-1">{m.label}</h3>
                 <p className="m-0 text-[var(--fs-sm)] leading-relaxed text-text-2">{m.definition}</p>
                 <dl className="mt-auto grid grid-cols-2 gap-3 border-t border-line pt-4 text-[var(--fs-xs)]">
@@ -64,39 +62,32 @@ export default function ImpactPage() {
               <Words text="How we count" />
             </h2>
             <p className="lead">
-              We separate Foundation programme results from wider Ihifix Group figures, and label every metric with its
-              verification status.
+              We separate Foundation programme results from wider Ihifix Group figures, and show where every number
+              comes from.
             </p>
           </div>
           <dl className="trio two m-0">
-            <div>
+            <div className="reveal-left">
               <dt className="k">Direct beneficiaries</dt>
               <dd className="m-0">
-                <p>People who completed at least one programme activity, recorded in attendance or enrolment records.</p>
+                <p>
+                  People who completed at least one programme activity, recorded in attendance or enrolment records.
+                </p>
               </dd>
             </div>
-            <div>
+            <div className="reveal-left">
               <dt className="k">Foundation</dt>
               <dd className="m-0">
                 <p>Results from Foundation-led programmes.</p>
               </dd>
             </div>
-            <div>
+            <div className="reveal-left">
               <dt className="k">Group-wide</dt>
               <dd className="m-0">
                 <p>Includes work delivered with other Ihifix entities.</p>
               </dd>
             </div>
-            <div>
-              <dt className="k">Under verification</dt>
-              <dd className="m-0">
-                <p>
-                  The figure comes from programme reports and is being reconciled against source data before an
-                  independent review.
-                </p>
-              </dd>
-            </div>
-            <div>
+            <div className="reveal-left">
               <dt className="k">Updates</dt>
               <dd className="m-0">
                 <p>
@@ -119,13 +110,13 @@ export default function ImpactPage() {
             title="Impact over time"
             action={<TextLink href="/resources">Download reports</TextLink>}
           />
-          <ol className="trio">
+          <ol className="trio timeline-col" data-timeline>
             {milestones.map((m) => (
-              <Reveal as="li" key={m.year}>
+              <li key={m.year} data-step>
                 <span className="k big">{m.year}</span>
                 <h3>{m.title}</h3>
                 <p>{m.detail}</p>
-              </Reveal>
+              </li>
             ))}
           </ol>
         </div>

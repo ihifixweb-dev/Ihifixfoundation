@@ -154,7 +154,14 @@ export function DonationForm() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField name="name" label="Full name" autoComplete="name" />
-        <TextField name="email" label="Email for your receipt" type="email" required autoComplete="email" error={e.email} />
+        <TextField
+          name="email"
+          label="Email for your receipt"
+          type="email"
+          required
+          autoComplete="email"
+          error={e.email}
+        />
       </div>
 
       <FormMessage state={state} />

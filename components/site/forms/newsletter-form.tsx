@@ -33,10 +33,7 @@ export function NewsletterForm({ inverted = false }: { inverted?: boolean }) {
         <button
           type="submit"
           disabled={pending}
-          className={cn(
-            'btn shrink-0 h-12!',
-            inverted ? 'btn-light' : 'btn-primary',
-          )}
+          className={cn('btn shrink-0 h-12!', inverted ? 'btn-light' : 'btn-primary')}
         >
           {pending ? 'Sending…' : 'Subscribe'}
         </button>

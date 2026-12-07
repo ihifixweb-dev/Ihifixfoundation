@@ -13,6 +13,7 @@ export default function ResourcesPage() {
   return (
     <>
       <PageHero
+        motif="steady"
         title="Resources and reports"
         intro="Reports, policies and press materials for partners, researchers and the media."
         crumbs={[{ label: 'Resources' }]}
@@ -21,7 +22,7 @@ export default function ResourcesPage() {
         <div className="wrap flex flex-col gap-4">
           <ul className="cards cards-3 m-0 list-none p-0">
             {reports.map((r) => (
-              <Reveal as="li" key={r.title} className="card flex flex-col">
+              <Reveal as="li" key={r.title} className="card lift flex flex-col">
                 <span className="card-ic navy">
                   <FileText strokeWidth={1.8} aria-hidden="true" />
                 </span>

@@ -1,7 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ChevronRight, Info } from 'lucide-react'
-import type { Metric } from '@/lib/site-data'
+import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export function Container({ className, children }: { className?: string; children: React.ReactNode }) {
@@ -92,6 +91,7 @@ export function PageHero({
   intro,
   crumbs,
   art,
+  motif = 'growth',
   children,
 }: {
   title: string
@@ -105,13 +105,15 @@ export function PageHero({
     position?: string
     inset?: { src: string; alt: string; position?: string }
   }
+  /** Report chart shown beside the title on wide screens when there is no photo. Pass false to hide. */
+  motif?: MotifKind | false
   children?: React.ReactNode
 }) {
   const titleWords = title.split(' ').length
+  const showMotif = !art && motif !== false
   return (
     <section className="page-hero has-pattern pattern-light">
-      <TravelPattern id="page-hero" />
-      <div className={cn('wrap page-hero-grid', art && 'has-art')}>
+      <div className={cn('wrap page-hero-grid', art && 'has-art', showMotif && 'has-motif')}>
         <div>
           <nav aria-label="Breadcrumb">
             <ol className="loc">
@@ -142,7 +144,7 @@ export function PageHero({
         </div>
         {art && (
           <div className={cn('page-hero-media', art.inset && 'has-inset')}>
-            <div className="page-hero-art">
+            <div className="page-hero-art" data-parallax="0.1">
               <Image
                 src={art.src}
                 alt={art.alt}
@@ -165,8 +167,106 @@ export function PageHero({
             )}
           </div>
         )}
+        {showMotif && (
+          <div className="page-hero-motif" aria-hidden="true">
+            <InsightMotif kind={motif} />
+          </div>
+        )}
       </div>
     </section>
+  )
+}
+
+/** Curve shapes for the header chart, one value per year (0 = baseline, 1 = top). Pages pick one so they differ. */
+const MOTIF_SERIES = {
+  growth: [0.16, 0.25, 0.31, 0.29, 0.46, 0.57, 0.68, 0.81, 0.94],
+  surge: [0.12, 0.15, 0.2, 0.26, 0.34, 0.46, 0.61, 0.78, 0.95],
+  steady: [0.2, 0.28, 0.35, 0.43, 0.5, 0.58, 0.67, 0.78, 0.92],
+  wave: [0.18, 0.33, 0.29, 0.44, 0.4, 0.58, 0.54, 0.74, 0.93],
+  climb: [0.14, 0.19, 0.34, 0.36, 0.5, 0.53, 0.7, 0.75, 0.94],
+}
+export type MotifKind = keyof typeof MOTIF_SERIES
+const MOTIF_YEARS = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+/** The line draws over 2.2 s from 0.45 s on cubic-bezier(0.45, 0, 0.25, 1); these must match globals.css. */
+const DRAW = { delay: 450, duration: 2200, ease: [0.45, 0, 0.25, 1] as const }
+
+/** Time (0–1) at which the draw easing reaches `progress`, so each point can land exactly as the line arrives. */
+function drawTimeFor(progress: number) {
+  const [x1, y1, x2, y2] = DRAW.ease
+  const bez = (t: number, a: number, b: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t ** 2 * (1 - t) + t ** 3
+  let lo = 0
+  let hi = 1
+  for (let k = 0; k < 24; k++) {
+    const t = (lo + hi) / 2
+    if (bez(t, y1, y2) < progress) lo = t
+    else hi = t
+  }
+  return bez((lo + hi) / 2, x1, x2)
+}
+
+/**
+ * Header chart from the design flow: gridlines settle, the line draws left to right over 2 s with its shaded area
+ * following, each year's point lands as the line reaches it, the red end point arrives last, then it holds still.
+ * Decorative only (no real data), so it is hidden from assistive tech.
+ */
+export function InsightMotif({ kind = 'growth', className }: { kind?: MotifKind; className?: string }) {
+  const values = MOTIF_SERIES[kind]
+  const x = (i: number) => 24 + i * 52
+  const y = (v: number) => 318 - v * 280
+  const pts = values.map((v, i) => [x(i), y(v)] as const)
+  const line = `M${pts.map(([px, py]) => `${px} ${py.toFixed(1)}`).join('L')}`
+  const area = `${line}L${x(values.length - 1)} 318L${x(0)} 318Z`
+  const last = pts.length - 1
+  const fill = `motif-fill-${kind}`
+  // Distance along the line to each point, as a share of the whole, turned into the moment the line reaches it.
+  const run = pts.map((_, i) =>
+    pts.slice(1, i + 1).reduce((sum, [px, py], k) => sum + Math.hypot(px - pts[k][0], py - pts[k][1]), 0),
+  )
+  const at = (i: number) => `${Math.round(DRAW.delay + DRAW.duration * drawTimeFor(run[i] / run[last]) - 60)}ms`
+  return (
+    <svg className={cn('motif', className)} viewBox="0 0 464 360" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={fill} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--navy)" stopOpacity="0.16" />
+          <stop offset="1" stopColor="var(--navy)" stopOpacity="0.02" />
+        </linearGradient>
+      </defs>
+      <path className="g" d="M0 38H464M0 118H464M0 198H464M0 278H464" />
+      <path className="g base" d="M0 318H464" />
+      <path className="area" d={area} fill={`url(#${fill})`} />
+      <path className="ln" pathLength={1} d={line} />
+      {pts.map(([px, py], i) =>
+        i === last ? (
+          <g key={i} className="pt-end" transform={`translate(${px} ${py.toFixed(1)})`}>
+            <circle className="halo" r="13" />
+            <circle className="pt end" r="7" style={{ '--at': at(i) } as React.CSSProperties} />
+          </g>
+        ) : (
+          <circle
+            key={i}
+            className="pt"
+            cx={px}
+            cy={py.toFixed(1)}
+            r="4.5"
+            style={{ '--at': at(i) } as React.CSSProperties}
+          />
+        ),
+      )}
+      {MOTIF_YEARS.map((yr, i) =>
+        i % 2 === 0 ? (
+          <text
+            key={yr}
+            className="yr"
+            x={x(i)}
+            y="348"
+            textAnchor={i === 0 ? 'start' : i === last ? 'end' : 'middle'}
+            style={{ '--i': i / 2 } as React.CSSProperties}
+          >
+            {yr}
+          </text>
+        ) : null,
+      )}
+    </svg>
   )
 }
 
@@ -205,15 +305,6 @@ export function TextLink({
     <Link href={href} className={cn('link-arrow', className)}>
       {children}
     </Link>
-  )
-}
-
-export function VerificationBadge({ status, className }: { status: Metric['status']; className?: string }) {
-  return (
-    <span className={cn('chip', className)}>
-      <Info className="size-3.5 text-text-3" aria-hidden="true" />
-      {status}
-    </span>
   )
 }
 
@@ -269,8 +360,7 @@ export function CtaBand({
   return (
     <section className={cn('pb-20 md:pb-32', spaced && 'pt-20 md:pt-32')}>
       <div className="wrap">
-        <div className="cta reveal has-pattern">
-          <TravelPattern id="cta" />
+        <div className="cta reveal-scale has-pattern spotlight">
           <div>
             <h2>
               <Words text={title} />
@@ -290,78 +380,5 @@ export function CtaBand({
         </div>
       </div>
     </section>
-  )
-}
-
-/**
- * A faint map of routes linking communities: streets, dotted routes that flow, travellers and pinging stops.
- * Light-on-dark by default; put `pattern-light` on the host for navy-on-white. Decorative only.
- */
-export function TravelPattern({ id }: { id: string }) {
-  const r = (n: number) => `${id}-r${n}`
-  return (
-    <svg
-      className="pattern"
-      viewBox="0 0 1440 1200"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <g className="streets">
-        <path d="M-40 170C300 120 520 260 820 205S1300 110 1480 160" />
-        <path d="M-40 520C260 465 430 610 710 560S1180 460 1480 530" />
-        <path d="M-40 905C330 860 600 990 900 930S1260 850 1480 895" />
-        <path d="M230 -40C205 300 300 610 255 1240" />
-        <path d="M715 -40C760 400 670 820 745 1240" />
-        <path d="M1205 -40C1160 320 1250 700 1190 1240" />
-        <path d="M-40 1120C240 1060 380 1160 600 1110S900 1050 1480 1130" />
-        <path d="M980 -40C1010 120 1120 200 1480 260" />
-      </g>
-      <path id={r(1)} className="route" d="M70 1160C190 960 120 760 255 600S530 400 715 330 1010 140 1380 95" />
-      <path id={r(2)} className="route" d="M1400 1180C1210 1030 1310 820 1190 650S910 545 745 455" />
-      <path id={r(3)} className="route" d="M30 255C200 300 300 160 485 205" />
-      <g className="mover">
-        <circle className="halo" r="12" />
-        <circle className="dot" r="4.5" />
-        <animateMotion dur="16s" repeatCount="indefinite">
-          <mpath href={`#${r(1)}`} />
-        </animateMotion>
-      </g>
-      <g className="mover">
-        <circle className="halo" r="12" />
-        <circle className="dot" r="4.5" />
-        <animateMotion dur="12s" begin="-5s" repeatCount="indefinite">
-          <mpath href={`#${r(2)}`} />
-        </animateMotion>
-      </g>
-      <g className="mover">
-        <circle className="halo" r="12" />
-        <circle className="dot" r="4.5" />
-        <animateMotion dur="7s" begin="-2s" repeatCount="indefinite">
-          <mpath href={`#${r(3)}`} />
-        </animateMotion>
-      </g>
-      <g transform="translate(1380 95)">
-        <circle className="ping" r="10" />
-        <circle className="stop" r="6" />
-      </g>
-      <g transform="translate(745 455)">
-        <circle className="ping late" r="10" />
-        <circle className="stop" r="6" />
-      </g>
-      <g transform="translate(485 205)">
-        <circle className="ping" r="10" />
-        <circle className="stop" r="6" />
-      </g>
-      <g transform="translate(70 1160)">
-        <circle className="stop start" r="5" />
-      </g>
-      <g transform="translate(1400 1180)">
-        <circle className="stop start" r="5" />
-      </g>
-      <g transform="translate(30 255)">
-        <circle className="stop start" r="5" />
-      </g>
-    </svg>
   )
 }

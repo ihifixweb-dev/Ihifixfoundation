@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import { CtaBand, PageHero, SectionHead, TextLink, TravelPattern, Words } from '@/components/site/ui'
+import { CtaBand, PageHero, SectionHead, TextLink, Words } from '@/components/site/ui'
 import { Reveal } from '@/components/site/motion'
 import { milestones, site, team, values } from '@/lib/site-data'
 
@@ -65,12 +65,11 @@ export default function AboutPage() {
             </p>
           </div>
           <dl className="m-0 grid gap-4">
-            <Reveal className="card on-dark has-pattern">
-              <TravelPattern id="vision" />
+            <Reveal variant="scale" className="card on-dark has-pattern spotlight">
               <dt className="eyebrow">Vision</dt>
               <dd className="m-0 text-[1.375rem] font-bold leading-tight tracking-[-0.025em]">{site.vision}</dd>
             </Reveal>
-            <Reveal className="card">
+            <Reveal variant="scale" className="card">
               <dt className="eyebrow">Mission</dt>
               <dd className="m-0 text-base leading-relaxed text-foreground">{site.mission}</dd>
             </Reveal>
@@ -85,12 +84,12 @@ export default function AboutPage() {
             title="How we create lasting change"
             intro="Four habits shape every programme, from the first community meeting to the final report."
           />
-          <ol className="steps four on-white">
+          <ol className="steps four on-white timeline-row" data-timeline>
             {approach.map((a) => (
-              <Reveal as="li" key={a.title}>
+              <li key={a.title} data-step>
                 <h3>{a.title}</h3>
                 <p className="m-0">{a.body}</p>
-              </Reveal>
+              </li>
             ))}
           </ol>
         </div>
@@ -101,7 +100,7 @@ export default function AboutPage() {
           <SectionHead eyebrow="Our values" title="What guides us" />
           <ul className="cards cards-3 m-0 list-none p-0">
             {values.map((v) => (
-              <Reveal as="li" key={v.name} className="card">
+              <Reveal as="li" key={v.name} className="card lift">
                 <h3>{v.name}</h3>
                 <p className="m-0">{v.detail}</p>
               </Reveal>
@@ -111,7 +110,6 @@ export default function AboutPage() {
       </section>
 
       <section className="showcase has-pattern on-dark">
-        <TravelPattern id="milestones" />
         <div className="wrap">
           <div className="head-row">
             <div>
@@ -120,7 +118,10 @@ export default function AboutPage() {
                 <Words text="Our journey so far" />
               </h2>
             </div>
-            <div className="relative hidden aspect-[16/9] overflow-hidden rounded-[var(--radius-card)] md:block">
+            <div
+              className="reveal-scale relative hidden aspect-[16/9] overflow-hidden rounded-[var(--radius-card)] md:block"
+              data-parallax="0.1"
+            >
               <Image
                 src="/images/photos/academy-training.jpg"
                 alt="A facilitator hands out workbooks during an Ihifix Digital Academy session."
@@ -130,13 +131,13 @@ export default function AboutPage() {
               />
             </div>
           </div>
-          <ol className="trio">
+          <ol className="trio timeline-col" data-timeline>
             {milestones.map((m) => (
-              <Reveal as="li" key={m.year}>
+              <li key={m.year} data-step>
                 <span className="k big">{m.year}</span>
                 <h3>{m.title}</h3>
                 <p>{m.detail}</p>
-              </Reveal>
+              </li>
             ))}
           </ol>
         </div>
@@ -151,7 +152,7 @@ export default function AboutPage() {
           />
           <ul className="team-grid">
             {team.map((t) => (
-              <Reveal as="li" key={t.name} className="team-card">
+              <Reveal as="li" key={t.name} className="team-card lift">
                 <div className="team-photo">
                   <Image
                     src={t.photo}
@@ -194,7 +195,7 @@ export default function AboutPage() {
               { label: 'Reports and publications', href: '/resources' },
               { label: 'How we measure impact', href: '/impact#methodology' },
             ].map((l) => (
-              <li key={l.href} className="rounded-[var(--radius-m)] bg-background px-6 py-5">
+              <li key={l.href} className="reveal-left rounded-[var(--radius-m)] bg-background px-6 py-5">
                 <TextLink href={l.href}>{l.label}</TextLink>
               </li>
             ))}

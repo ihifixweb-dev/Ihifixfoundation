@@ -89,7 +89,11 @@ export function TextAreaField(props: BaseProps & { rows?: number }) {
   )
 }
 
-export function SelectField({ options, defaultValue, ...props }: BaseProps & { options: string[]; defaultValue?: string }) {
+export function SelectField({
+  options,
+  defaultValue,
+  ...props
+}: BaseProps & { options: string[]; defaultValue?: string }) {
   return (
     <FieldShell {...props}>
       <select
@@ -114,7 +118,15 @@ export function SelectField({ options, defaultValue, ...props }: BaseProps & { o
   )
 }
 
-export function ConsentField({ name = 'consent', label, error }: { name?: string; label: React.ReactNode; error?: string }) {
+export function ConsentField({
+  name = 'consent',
+  label,
+  error,
+}: {
+  name?: string
+  label: React.ReactNode
+  error?: string
+}) {
   return (
     <div className="flex flex-col gap-1.5">
       <label className="flex items-start gap-3 text-sm leading-relaxed text-foreground">
@@ -150,14 +162,7 @@ export function Honeypot() {
 export function SubmitButton({ children, className }: { children: React.ReactNode; className?: string }) {
   const { pending } = useFormStatus()
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className={cn(
-        'btn btn-primary',
-        className,
-      )}
-    >
+    <button type="submit" disabled={pending} className={cn('btn btn-primary', className)}>
       {pending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
       {children}
     </button>
