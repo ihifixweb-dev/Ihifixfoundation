@@ -1,6 +1,8 @@
 'use server'
 
 import { headers } from 'next/headers'
+import { site } from '@/lib/site-data'
+import { sendToSheet, type SheetForm } from '@/lib/sheets'
 
 export type FormState = {
   status: 'idle' | 'success' | 'error'
@@ -67,10 +69,22 @@ function reference(prefix: string) {
   return `${prefix}-${Date.now().toString(36).toUpperCase()}`
 }
 
+/** Saves the submission to the forms Google Sheet; only shows `done` once it is safely stored. */
+async function save(form: SheetForm, data: Record<string, string>, done: FormState): Promise<FormState> {
+  if (await sendToSheet(form, data)) return done
+  return {
+    status: 'error',
+    message: `Sorry, we couldn’t send this just now. Please try again in a moment, or email us at ${site.email}.`,
+  }
+}
+
 export async function subscribeNewsletter(_: FormState, fd: FormData): Promise<FormState> {
   const g = await guard(fd, [{ key: 'email', label: 'Email', required: true, email: true }])
   if (g.blocked) return g.state
-  return { status: 'success', message: 'You’re subscribed. Look out for our next update.' }
+  return save('newsletter', g.values, {
+    status: 'success',
+    message: 'You’re subscribed. Look out for our next update.',
+  })
 }
 
 export async function submitContact(_: FormState, fd: FormData): Promise<FormState> {
@@ -81,11 +95,16 @@ export async function submitContact(_: FormState, fd: FormData): Promise<FormSta
     { key: 'message', label: 'Message', required: true, max: 3000 },
   ])
   if (g.blocked) return g.state
-  return {
-    status: 'success',
-    message: 'Thank you. Your message has reached our team and we’ll get back to you soon.',
-    reference: reference('CT'),
-  }
+  const ref = reference('CT')
+  return save(
+    'contact',
+    { ...g.values, reference: ref },
+    {
+      status: 'success',
+      message: 'Thank you. Your message has reached our team and we’ll get back to you soon.',
+      reference: ref,
+    },
+  )
 }
 
 export async function submitPartnership(_: FormState, fd: FormData): Promise<FormState> {
@@ -98,11 +117,16 @@ export async function submitPartnership(_: FormState, fd: FormData): Promise<For
     { key: 'message', label: 'Message', required: true, max: 3000 },
   ])
   if (g.blocked) return g.state
-  return {
-    status: 'success',
-    message: 'Thank you for reaching out. Our partnerships team will be in touch soon.',
-    reference: reference('PT'),
-  }
+  const ref = reference('PT')
+  return save(
+    'partnership',
+    { ...g.values, reference: ref },
+    {
+      status: 'success',
+      message: 'Thank you for reaching out. Our partnerships team will be in touch soon.',
+      reference: ref,
+    },
+  )
 }
 
 export async function submitInterest(_: FormState, fd: FormData): Promise<FormState> {
@@ -121,11 +145,16 @@ export async function submitInterest(_: FormState, fd: FormData): Promise<FormSt
       errors: { consent: 'Please agree so we can contact you.' },
     }
   }
-  return {
-    status: 'success',
-    message: 'Thank you. We’ll contact you when a programme opens in your area.',
-    reference: reference('AP'),
-  }
+  const ref = reference('AP')
+  return save(
+    'interest',
+    { ...g.values, consent: 'Yes', reference: ref },
+    {
+      status: 'success',
+      message: 'Thank you. We’ll contact you when a programme opens in your area.',
+      reference: ref,
+    },
+  )
 }
 
 export async function submitVolunteer(_: FormState, fd: FormData): Promise<FormState> {
@@ -133,6 +162,7 @@ export async function submitVolunteer(_: FormState, fd: FormData): Promise<FormS
     { key: 'name', label: 'Name', required: true },
     { key: 'email', label: 'Email', required: true, email: true },
     { key: 'role', label: 'Role', required: true },
+    { key: 'cv_link', label: 'CV link' },
     { key: 'motivation', label: 'Motivation', required: true, max: 2000 },
   ])
   if (g.blocked) return g.state
@@ -143,11 +173,16 @@ export async function submitVolunteer(_: FormState, fd: FormData): Promise<FormS
       errors: { consent: 'Please agree to continue.' },
     }
   }
-  return {
-    status: 'success',
-    message: 'Application received. We’ll review it and reply by email.',
-    reference: reference('VL'),
-  }
+  const ref = reference('VL')
+  return save(
+    'volunteer',
+    { ...g.values, consent: 'Yes', reference: ref },
+    {
+      status: 'success',
+      message: 'Application received. We’ll review it and reply by email.',
+      reference: ref,
+    },
+  )
 }
 
 export async function startDonation(_: FormState, fd: FormData): Promise<FormState> {
@@ -156,6 +191,7 @@ export async function startDonation(_: FormState, fd: FormData): Promise<FormSta
     { key: 'email', label: 'Email', required: true, email: true },
     { key: 'frequency', label: 'Frequency', required: true },
     { key: 'currency', label: 'Currency', required: true },
+    { key: 'designation', label: 'Designation' },
   ])
   if (g.blocked) return g.state
   const custom = Number(text(fd, 'custom_amount'))
@@ -168,10 +204,15 @@ export async function startDonation(_: FormState, fd: FormData): Promise<FormSta
       errors: { amount: 'Choose or enter a valid amount.' },
     }
   }
-  return {
-    status: 'success',
-    message:
-      'Thank you for your generosity. Online card payments are being activated with our payment partner. Please use the bank transfer details below with this reference so we can send your receipt.',
-    reference: reference('DN'),
-  }
+  const ref = reference('DN')
+  return save(
+    'donation',
+    { ...g.values, amount: String(amount), reference: ref, status: 'Pledged – awaiting bank transfer' },
+    {
+      status: 'success',
+      message:
+        'Thank you for your generosity. Online card payments are being activated with our payment partner. Please use the bank transfer details below with this reference so we can send your receipt.',
+      reference: ref,
+    },
+  )
 }
